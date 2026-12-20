@@ -1,0 +1,49 @@
+# Virtual environments
+myenv/
+venv/
+.venv/
+
+# Dataset
+data/
+
+# Models
+models/
+*.pkl
+*.joblib
+*.keras
+
+# Reports
+reports/
+
+# Git
+.git/
+.github/
+.gitignore
+
+# DVC
+.dvc/
+.dvcignore
+dvc.yaml
+dvc.lock
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Testing
+tests/
+.pytest_cache/
+
+# Notebook
+*.ipynb
+
+# Credentials
+.env
+.env.*
+.aws/
+*.pem
+
+# Other files
+README.md
+mlruns/
+mlartifacts/

@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport"
+        content="width=device-width, initial-scale=1.0">
+
+    <title>Meridian | Credit Risk Intelligence</title>
+
+    <link rel="stylesheet" href="/static/style.css">
+
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;1,500&display=swap"
+        rel="stylesheet">
+
+    <style>
+
+        body {
+            background: #0b2529;
+            min-height: 100vh;
+            min-height: 100svh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .hero {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            padding: 45px 0;
+        }
+
+        .hero h1 {
+            font-size: clamp(55px, 6.5vw, 95px);
+            line-height: 1.12;
+        }
+
+        .hero-description {
+            max-width: 460px;
+            font-size: 17px;
+            margin-top: 24px;
+        }
+
+        .hero-visual {
+            min-height: 480px;
+        }
+
+        .landing-footer {
+            padding: 23px 0;
+            background: #0b2529;
+            border-top: 1px solid rgba(255,255,255,0.09);
+        }
+
+        .landing-footer a {
+            color: #a3f0ce;
+        }
+
+        .landing-footer a:hover {
+            text-decoration: underline;
+        }
+
+        .developer-name {
+            color: #a3f0ce;
+            font-weight: 600;
+        }
+
+        @media (max-width: 1050px) {
+
+            .hero-container {
+                gap: 35px;
+            }
+
+            .hero {
+                padding: 60px 0;
+            }
+
+            .hero-description {
+                margin: 24px auto;
+            }
+        }
+
+        @media (max-width: 600px) {
+
+            .hero h1 {
+                font-size: 56px;
+            }
+
+            .hero-description {
+                font-size: 16px;
+            }
+
+            .hero-visual {
+                min-height: 510px;
+            }
+
+            .footer-content {
+                gap: 10px;
+            }
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+    <!-- Navbar -->
+
+    <header class="navbar dark-navbar">
+
+        <nav class="nav-container">
+
+            <a href="/" class="brand">
+
+                <svg width="35" height="35"
+                    viewBox="0 0 35 35"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="4">
+
+                    <path d="M2 28 14 6h6L8 28m8 0L28 6m-4 22 9-16"/>
+
+                </svg>
+
+                Meridian
+
+            </a>
+
+            <a href="https://github.com/prasadshinde-2005/Credit_risk_Analysis"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="nav-button">
+
+                GitHub ↗
+
+            </a>
+
+        </nav>
+
+    </header>
+
+
+    <!-- Welcome Section -->
+
+    <section class="hero">
+
+        <div class="hero-grid"></div>
+
+        <div class="container hero-container">
+
+            <!-- Left Side -->
+
+            <div class="hero-content">
+
+                <div class="hero-badge">
+
+                    <span></span>
+
+                    CREDIT RISK INTELLIGENCE
+
+                </div>
+
+                <h1>
+
+                    Welcome to
+
+                    <br>
+
+                    <em>Meridian.</em>
+
+                </h1>
+
+                <p class="hero-description">
+
+                    Understand credit risk with machine learning.
+                    Simple inputs, clear insights, smarter decisions.
+
+                </p>
+
+                <div class="hero-buttons">
+
+                    <a href="/assessment" class="primary-btn">
+
+                        Start Assessment
+
+                        <span>↗</span>
+
+                    </a>
+
+                </div>
+
+                <div class="hero-benefits">
+
+                    <span>✓ XGBoost Powered</span>
+
+                    <span>✓ Real-time Prediction</span>
+
+                </div>
+
+            </div>
+
+
+            <!-- Right Side -->
+
+            <div class="hero-visual">
+
+                <div class="orbit orbit-one"></div>
+
+                <div class="orbit orbit-two"></div>
+
+                <div class="orbit orbit-three"></div>
+
+
+                <!-- Risk Preview Card -->
+
+                <div class="preview-card">
+
+                    <div class="preview-header">
+
+                        <span>Credit Risk Overview</span>
+
+                        <span class="demo-badge">
+
+                            DEMO
+
+                        </span>
+
+                    </div>
+
+
+                    <div class="circle-container">
+
+                        <svg viewBox="0 0 220 220">
+
+                            <circle
+                                cx="110"
+                                cy="110"
+                                r="92"
+                                class="circle-background"/>
+
+                            <circle
+                                cx="110"
+                                cy="110"
+                                r="92"
+                                class="circle-progress"/>
+
+                        </svg>
+
+                        <div class="circle-content">
+
+                            <h2>0.214</h2>
+
+                            <p>RISK SCORE</p>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="preview-risk">
+
+                        <span></span>
+
+                        Low Risk
+
+                    </div>
+
+
+                    <div class="preview-details">
+
+                        <div>
+
+                            <p>Model</p>
+
+                            <strong>XGBoost</strong>
+
+                        </div>
+
+                        <div>
+
+                            <p>Threshold</p>
+
+                            <strong>0.50</strong>
+
+                        </div>
+
+                    </div>
+
+                    <p class="preview-note">
+
+                        Illustrative prediction
+
+                    </p>
+
+                </div>
+
+
+                <!-- Floating Card -->
+
+                <div class="floating-card accuracy-card">
+
+                    <div class="floating-icon">
+
+                        ↗
+
+                    </div>
+
+                    <div>
+
+                        <p>Test Accuracy</p>
+
+                        <h3>93%</h3>
+
+                    </div>
+
+                </div>
+
+
+                <!-- Floating Card -->
+
+                <div class="floating-card data-card">
+
+                    <div class="mini-chart">
+
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                        <span></span>
+
+                    </div>
+
+                    <div>
+
+                        <p>Input Features</p>
+
+                        <h3>11</h3>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- Footer -->
+
+    <footer class="landing-footer">
+
+        <div class="container footer-content">
+
+            <p>
+
+                © 2026 Meridian
+
+            </p>
+
+            <p>
+
+                Designed & Developed by
+
+                <a href="https://github.com/prasadshinde-2005"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="developer-name">
+
+                    Prasad Shinde ↗
+
+                </a>
+
+            </p>
+
+            <p>
+
+                ML & MLOps Project
+
+            </p>
+
+        </div>
+
+    </footer>
+
+</body>
+
+</html>

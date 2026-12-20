@@ -1,0 +1,196 @@
+name: Meridian CI-CD Pipeline
+
+on:
+  push:
+    branches:
+      - master
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: meridian-deployment
+  cancel-in-progress: false
+
+jobs:
+
+  build-test-deploy:
+
+    runs-on: ubuntu-latest
+
+    env:
+      IMAGE_NAME: credit_risk_analysis
+
+    steps:
+
+      # Step 1 - Checkout repository
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+
+      # Step 2 - Build Docker image
+      - name: Build Docker image
+        run: |
+          docker build \
+            -t $IMAGE_NAME:latest \
+            .
+
+
+      # Step 3 - Start Docker container
+      - name: Start application container
+
+        env:
+          DAGSHUB_USER_TOKEN: ${{ secrets.DAGSHUB_USER_TOKEN }}
+
+        run: |
+          docker run -d \
+            --name meridian-app \
+            -p 10000:10000 \
+            -e DAGSHUB_USER_TOKEN \
+            $IMAGE_NAME:latest
+
+
+      # Step 4 - Wait for model loading
+      - name: Check application health
+
+        run: |
+          for i in {1..60}
+          do
+            echo "Checking application health..."
+
+            if curl -fsS http://localhost:10000/health \
+              | python -c "import sys,json; assert json.load(sys.stdin)['model_loaded'] is True"
+            then
+              echo "Model loaded successfully"
+              exit 0
+            fi
+
+            if [ "$(docker inspect -f '{{.State.Running}}' meridian-app)" != "true" ]
+            then
+              echo "Container stopped unexpectedly"
+              docker logs meridian-app
+              exit 1
+            fi
+
+            sleep 5
+          done
+
+          echo "Application startup failed"
+          docker logs meridian-app
+          exit 1
+
+
+      # Step 5 - Test frontend
+      - name: Test frontend pages
+
+        run: |
+          curl -fsS http://localhost:10000/ > /dev/null
+
+          curl -fsS http://localhost:10000/assessment > /dev/null
+
+          curl -fsS http://localhost:10000/static/style.css > /dev/null
+
+          curl -fsS http://localhost:10000/static/script.js > /dev/null
+
+          echo "Frontend working successfully"
+
+
+      # Step 6 - Test prediction API
+      - name: Test prediction endpoint
+
+        run: |
+          curl -fsS \
+            -X POST \
+            http://localhost:10000/predict \
+            -H "Content-Type: application/json" \
+            -d '{
+              "person_age": 25,
+              "person_income": 50000,
+              "person_home_ownership": "RENT",
+              "person_emp_length": 3,
+              "loan_intent": "EDUCATION",
+              "loan_grade": "B",
+              "loan_amnt": 10000,
+              "loan_int_rate": 11.5,
+              "loan_percent_income": 0.20,
+              "cb_person_default_on_file": "N",
+              "cb_person_cred_hist_length": 4
+            }' \
+            -o prediction.json
+
+          cat prediction.json
+
+          python - <<'PY'
+          import json
+
+          with open("prediction.json") as file:
+              result = json.load(file)
+
+          assert result["prediction"] in [0, 1]
+          assert 0 <= result["risk_score"] <= 1
+          assert 0 < result["threshold"] < 1
+          assert result["risk_category"] in ["Low Risk", "High Risk"]
+
+          print("Prediction test passed successfully")
+          PY
+
+
+      # Step 7 - Remove test container
+      - name: Remove test container
+
+        if: always()
+
+        run: |
+          docker rm -f meridian-app || true
+
+
+      # Step 8 - Login to Docker Hub
+      - name: Login to Docker Hub
+
+        uses: docker/login-action@v3
+
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+
+      # Step 9 - Push Docker image
+      - name: Push image to Docker Hub
+
+        env:
+          DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
+
+        run: |
+          IMAGE="$DOCKERHUB_USERNAME/$IMAGE_NAME"
+
+          docker tag $IMAGE_NAME:latest "$IMAGE:latest"
+
+          docker tag $IMAGE_NAME:latest "$IMAGE:${{ github.sha }}"
+
+          docker push "$IMAGE:${{ github.sha }}"
+
+          docker push "$IMAGE:latest"
+
+          echo "Docker image pushed successfully"
+
+
+      # Step 10 - Deploy to Render
+      - name: Deploy to Render
+
+        env:
+          RENDER_DEPLOY_HOOK_URL: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+
+        run: |
+          if [ -n "$RENDER_DEPLOY_HOOK_URL" ]; then
+
+            curl -fsS -X POST "$RENDER_DEPLOY_HOOK_URL"
+
+            echo "Render deployment triggered successfully"
+
+          else
+
+            echo "Render hook not configured. Skipping deployment."
+
+          fi
