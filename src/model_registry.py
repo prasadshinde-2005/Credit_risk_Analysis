@@ -41,8 +41,13 @@ def load_run_id():
 def register_model(run_id):
 
     try:
-        model_uri = f"runs:/{run_id}/model"
+        # Load actual model URI
+        with open("models/model_uri.txt", "r") as file:
+            model_uri = file.read().strip()
 
+        print("Model URI:", model_uri)
+
+        # Register model
         registered_model = mlflow.register_model(
             model_uri=model_uri,
             name=MODEL_NAME
@@ -54,6 +59,9 @@ def register_model(run_id):
 
         return registered_model.version
 
+    except Exception as e:
+        print("Error registering model:", e)
+        raise
     except Exception as e:
         print("Error registering model:", e)
         raise

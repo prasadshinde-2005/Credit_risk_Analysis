@@ -231,7 +231,7 @@ def plot_precision_recall_curve(y_test, y_prob):
 # MLflow experiment tracking
 def log_mlflow(model, metrics):
 
-    try:
+    
         with mlflow.start_run(
             run_name="Final_XGBoost"
         ) as run:
@@ -254,9 +254,9 @@ def log_mlflow(model, metrics):
             )
 
             # Log complete trained pipeline
-            mlflow.sklearn.log_model(
+            model_info = mlflow.sklearn.log_model(
                 sk_model=model,
-                artifact_path="model",
+                name="model",
                 skops_trusted_types=[
                     "numpy.dtype",
                     "xgboost.core.Booster",
@@ -264,19 +264,17 @@ def log_mlflow(model, metrics):
                 ]
             )
 
-            # Save run ID for model registry
-            run_id = run.info.run_id
+            # Save actual model URI
+            with open("models/model_uri.txt", "w") as file:
+                file.write(model_info.model_uri)
 
-            with open("models/run_id.txt", "w") as file:
-                file.write(run_id)
+            # Save Run ID
+            with open("models/model_run_id.txt", "w") as file:
+                file.write(run.info.run_id)
 
-            print("MLflow logging completed successfully")
-            print("Run ID:", run_id)
-
-    except Exception as e:
-        print("Error logging MLflow:", e)
-        raise
-
+            print("Model URI:", model_info.model_uri)
+            print("Run ID:", run.info.run_id)
+      
 
 # Main function
 def main():

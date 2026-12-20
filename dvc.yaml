@@ -50,7 +50,7 @@ stages:
 
 
   model_evaluation:
-    cmd: python -m src.Model_evaluation
+    cmd: python -m src.model_evaluation
 
     deps:
       - src/Model_evaluation.py
@@ -67,5 +67,5 @@ stages:
       - reports/confusion_matrix.png
       - reports/roc_curve.png
       - reports/precision_recall_curve.png
-      - models/run_id.txt:
+      - models/model_run_id.txt:
           cache: false
