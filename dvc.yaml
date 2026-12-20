@@ -1,0 +1,71 @@
+stages:
+
+  data_collection:
+    cmd: python -m src.Data_collection > data/upload.log
+
+    deps:
+      - src/Data_collection.py
+      - data/raw/credit_risk_dataset.csv
+
+    params:
+      - s3
+
+    outs:
+      - data/upload.log
+
+
+  data_preprocessing:
+    cmd: python -m src.Data_preprocessing
+
+    deps:
+      - src/Data_preprocessing.py
+      - data/upload.log
+      - data/raw/credit_risk_dataset.csv
+
+    params:
+      - s3
+      - split
+
+    outs:
+      - data/processed/x_train.csv
+      - data/processed/y_train.csv
+      - data/processed/x_test.csv
+      - data/processed/y_test.csv
+
+
+  model_building:
+    cmd: python -m src.Model_building
+
+    deps:
+      - src/Model_building.py
+      - data/processed/x_train.csv
+      - data/processed/y_train.csv
+
+    params:
+      - model
+      - decision
+
+    outs:
+      - models/final_XGBoost.pkl
+
+
+  model_evaluation:
+    cmd: python -m src.Model_evaluation
+
+    deps:
+      - src/Model_evaluation.py
+      - models/final_XGBoost.pkl
+      - data/processed/x_test.csv
+      - data/processed/y_test.csv
+
+    metrics:
+      - reports/metrics.json:
+          cache: false
+
+    outs:
+      - reports/classification_report.txt
+      - reports/confusion_matrix.png
+      - reports/roc_curve.png
+      - reports/precision_recall_curve.png
+      - models/run_id.txt:
+          cache: false
