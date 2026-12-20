@@ -94,7 +94,7 @@ jobs:
 
           curl -fsS http://localhost:10000/static/script.js > /dev/null
 
-          echo "Frontend working successfully"
+          echo "Frontend working successfully Man"
 
 
       # Step 6 - Test prediction API
